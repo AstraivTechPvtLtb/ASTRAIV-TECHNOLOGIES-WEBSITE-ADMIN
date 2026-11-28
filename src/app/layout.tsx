@@ -31,7 +31,10 @@ export default async function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning className="h-full">
-      <body className="bg-background text-foreground h-screen flex overflow-hidden antialiased selection:bg-blue-600/20">
+      <body
+        className="bg-background text-foreground h-screen flex overflow-hidden antialiased selection:bg-blue-600/20"
+        suppressHydrationWarning
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

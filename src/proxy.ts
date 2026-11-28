@@ -64,16 +64,30 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Protected administrative routes
+  // Protected administrative routes (redirect unauthenticated requests at Edge before SSR)
   const protectedPrefixes = [
     '/dashboard',
     '/analytics',
     '/enquiries',
+    '/leads',
     '/reviews',
     '/projects',
     '/services',
+    '/solutions',
+    '/industries',
+    '/technologies',
+    '/trust',
+    '/faqs',
     '/footer',
     '/blog',
+    '/pages',
+    '/media',
+    '/publishing',
+    '/relationships',
+    '/seo',
+    '/legal',
+    '/setup',
+    '/system',
     '/settings',
     '/recruitment',
     '/pricing',

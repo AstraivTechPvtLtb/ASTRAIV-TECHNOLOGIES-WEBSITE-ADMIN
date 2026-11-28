@@ -11,6 +11,7 @@ import { isSupabaseConfigured, createClient as createSupabaseClient } from '@/mo
 import { AdminService, AdminServiceInput, AdminActionResponse } from '@/models/types';
 import { Prisma } from '@prisma/client';
 import { requireAdminUser } from './auth.controller';
+import { triggerClientRevalidation } from '@/lib/revalidate-client';
 
 /**
  * Retrieves all services ordered by display order.
@@ -206,6 +207,10 @@ export async function createService(data: AdminServiceInput): Promise<AdminActio
 
     revalidatePath('/services');
     revalidatePath('/dashboard');
+    await triggerClientRevalidation(
+      ['/', '/services', ...(data.slug ? [`/services/${data.slug}`] : [])],
+      ['public-services']
+    );
 
     if (createdService) {
       return { success: true, data: createdService };
@@ -283,6 +288,10 @@ export async function updateService(
 
     revalidatePath('/services');
     revalidatePath('/dashboard');
+    await triggerClientRevalidation(
+      ['/', '/services', ...(data.slug ? [`/services/${data.slug}`] : [])],
+      ['public-services']
+    );
 
     return { success: updated };
   } catch (error) {
@@ -334,6 +343,7 @@ export async function toggleServiceVisibility(
 
     revalidatePath('/services');
     revalidatePath('/dashboard');
+    await triggerClientRevalidation(['/', '/services'], ['public-services']);
     return { success: updated };
   } catch (error) {
     console.error('[Toggle Service Visibility Error]:', error);
@@ -391,6 +401,7 @@ export async function reorderService(
 
     revalidatePath('/services');
     revalidatePath('/dashboard');
+    await triggerClientRevalidation(['/', '/services'], ['public-services']);
     return { success: true };
   } catch (error) {
     console.error('[Reorder Service Error]:', error);
@@ -429,6 +440,7 @@ export async function deleteService(id: string): Promise<AdminActionResponse> {
 
     revalidatePath('/services');
     revalidatePath('/dashboard');
+    await triggerClientRevalidation(['/', '/services'], ['public-services']);
     return { success: deleted };
   } catch (error) {
     console.error('[Delete Service Error]:', error);

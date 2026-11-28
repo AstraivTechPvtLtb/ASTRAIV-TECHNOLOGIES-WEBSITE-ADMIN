@@ -205,9 +205,14 @@ export function AnalyticsDashboardView() {
     fetchAnalytics();
   }, [fetchAnalytics]);
 
-  // Auto-refresh real-time data every 30 seconds
+  // Auto-refresh real-time data every 60 seconds only while tab is visible and telemetry is configured
   useEffect(() => {
-    const timer = setInterval(() => {
+    if (!isConfigured) return;
+
+    const refreshRealtime = () => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') {
+        return;
+      }
       fetch('/api/analytics/realtime')
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
@@ -216,10 +221,21 @@ export function AnalyticsDashboardView() {
           }
         })
         .catch(() => {});
-    }, 30000);
+    };
 
-    return () => clearInterval(timer);
-  }, []);
+    const timer = setInterval(refreshRealtime, 60000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        refreshRealtime();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [isConfigured]);
 
   // Filtered and paginated pages
   const filteredPages = useMemo(() => {

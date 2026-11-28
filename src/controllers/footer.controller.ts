@@ -15,6 +15,7 @@ import {
   AdminActionResponse,
 } from '@/models/types';
 import { requireAdminUser } from './auth.controller';
+import { triggerClientRevalidation } from '@/lib/revalidate-client';
 
 const DEFAULT_SETTINGS = {
   brandTagline: 'Your trusted partner for AI, enterprise software, and scalable cloud systems.',
@@ -123,6 +124,7 @@ export async function updateFooterSettings(
     }
 
     revalidatePath('/footer');
+    await triggerClientRevalidation(['/'], ['footer-settings']);
     return {
       success: true,
       data: {
@@ -166,6 +168,7 @@ export async function createSocialLink(
     });
 
     revalidatePath('/footer');
+    await triggerClientRevalidation(['/'], ['footer-settings']);
     return {
       success: true,
       data: {
@@ -216,6 +219,7 @@ export async function updateSocialLink(
     });
 
     revalidatePath('/footer');
+    await triggerClientRevalidation(['/'], ['footer-settings']);
     return { success: true };
   } catch (error) {
     console.error('[Update Social Link Error]:', error);
@@ -238,6 +242,7 @@ export async function toggleSocialVisibility(
     });
 
     revalidatePath('/footer');
+    await triggerClientRevalidation(['/'], ['footer-settings']);
     return { success: true };
   } catch (error) {
     console.error('[Toggle Social Visibility Error]:', error);
@@ -281,6 +286,7 @@ export async function reorderSocialLink(
     ]);
 
     revalidatePath('/footer');
+    await triggerClientRevalidation(['/'], ['footer-settings']);
     return { success: true };
   } catch (error) {
     console.error('[Reorder Social Link Error]:', error);
@@ -299,6 +305,7 @@ export async function deleteSocialLink(id: string): Promise<AdminActionResponse>
     });
 
     revalidatePath('/footer');
+    await triggerClientRevalidation(['/'], ['footer-settings']);
     return { success: true };
   } catch (error) {
     console.error('[Delete Social Link Error]:', error);

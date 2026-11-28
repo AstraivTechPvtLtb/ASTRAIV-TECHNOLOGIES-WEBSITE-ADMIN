@@ -13,6 +13,7 @@ import {
   AdminActionResponse,
 } from '@/models/types';
 import { requireAdminUser } from './auth.controller';
+import { triggerClientRevalidation } from '@/lib/revalidate-client';
 
 const DEFAULT_CLIENT_LOGOS = [
   { id: 'acme', name: 'ACME CORP', iconKey: 'acme', imageUrl: null },
@@ -354,6 +355,8 @@ export async function updateComplianceSettings(
     } catch {
       // safe fallback if outside active request lifecycle
     }
+
+    await triggerClientRevalidation(['/', '/company'], ['compliance-settings']);
 
     let parsedLogos = DEFAULT_CLIENT_LOGOS;
     const rawUpdatedLogos = updated.clientLogos || updated.client_logos;

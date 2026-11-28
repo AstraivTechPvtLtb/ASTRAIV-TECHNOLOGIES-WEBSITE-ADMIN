@@ -16,6 +16,7 @@ import { db } from '@/models/db';
 import { revalidatePath } from 'next/cache';
 import { getAdminUser, requireAdminUser } from './auth.controller';
 import { logAuditAction } from './audit.controller';
+import { triggerClientRevalidation } from '@/lib/revalidate-client';
 
 export interface LegalSection {
   icon?: string;
@@ -259,6 +260,7 @@ export async function publishLegalRevision(revisionId: string): Promise<{ succes
     revalidatePath(`/en/${slug}`);
     revalidatePath('/legal/privacy');
     revalidatePath('/legal/terms');
+    await triggerClientRevalidation([`/${slug}`], ['legal-documents', `legal-${slug}`]);
 
     return { success: true };
   } catch (err: unknown) {

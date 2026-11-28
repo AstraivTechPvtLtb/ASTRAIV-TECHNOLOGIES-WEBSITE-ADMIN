@@ -9,6 +9,7 @@ import { db } from '@/models/db';
 import { revalidatePath } from 'next/cache';
 import { isSupabaseConfigured, createClient as createSupabaseClient } from '@/models/supabase';
 import { requireAdminUser } from './auth.controller';
+import { triggerClientRevalidation } from '@/lib/revalidate-client';
 import { AdminReview, ReviewStatus, AdminActionResponse } from '@/models/types';
 import { Prisma } from '@prisma/client';
 
@@ -286,6 +287,7 @@ export async function approveReview(id: string): Promise<AdminActionResponse> {
 
     revalidatePath('/reviews');
     revalidatePath('/dashboard');
+    await triggerClientRevalidation(['/', '/work', '/work/testimonials'], ['public-testimonials']);
     return {
       success: true,
       message: canPublish
@@ -350,6 +352,7 @@ export async function rejectReview(id: string): Promise<AdminActionResponse> {
 
     revalidatePath('/reviews');
     revalidatePath('/dashboard');
+    await triggerClientRevalidation(['/', '/work', '/work/testimonials'], ['public-testimonials']);
     return { success: true, message: 'Review marked as rejected.' };
   } catch (error) {
     console.error('[Reject Review Error]:', error);
@@ -407,6 +410,7 @@ export async function toggleFeatureReview(id: string, featured: boolean): Promis
 
     revalidatePath('/reviews');
     revalidatePath('/dashboard');
+    await triggerClientRevalidation(['/', '/work', '/work/testimonials'], ['public-testimonials']);
     return { success: true, message: featured ? 'Review marked as featured.' : 'Review removed from featured.' };
   } catch (error) {
     console.error('[Toggle Feature Review Error]:', error);
@@ -512,6 +516,7 @@ export async function updateReview(
 
     revalidatePath('/reviews');
     revalidatePath('/dashboard');
+    await triggerClientRevalidation(['/', '/work', '/work/testimonials'], ['public-testimonials']);
     return { success: true };
   } catch (error) {
     console.error('[Update Review Error]:', error);
@@ -558,6 +563,7 @@ export async function deleteReview(id: string): Promise<AdminActionResponse> {
 
     revalidatePath('/reviews');
     revalidatePath('/dashboard');
+    await triggerClientRevalidation(['/', '/work', '/work/testimonials'], ['public-testimonials']);
     return { success: true };
   } catch (error) {
     console.error('[Delete Review Error]:', error);
@@ -743,6 +749,7 @@ export async function ingestFormSubmission(
 
     revalidatePath('/reviews');
     revalidatePath('/dashboard');
+    await triggerClientRevalidation(['/', '/work', '/work/testimonials'], ['public-testimonials']);
 
     return {
       success: true,

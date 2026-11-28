@@ -1101,6 +1101,7 @@ export async function createJobOpening(
     safeRevalidate('/recruitment');
     safeRevalidate('/careers');
     safeRevalidate(`/careers/${slug}`);
+    await triggerClientRevalidation(['/careers', `/careers/${slug}`], ['careers']);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const createdRaw = created as any;
@@ -1237,6 +1238,7 @@ export async function updateJobOpening(
     safeRevalidate('/recruitment');
     safeRevalidate('/careers');
     safeRevalidate(`/careers/${updated.slug}`);
+    await triggerClientRevalidation(['/careers', `/careers/${updated.slug}`], ['careers']);
 
     return { success: true, message: 'Job opening updated successfully' };
   } catch (error) {
@@ -1257,6 +1259,10 @@ export async function deleteJobOpening(id: string): Promise<AdminActionResponse>
     if (existing?.slug) {
       safeRevalidate(`/careers/${existing.slug}`);
     }
+    await triggerClientRevalidation(
+      ['/careers', ...(existing?.slug ? [`/careers/${existing.slug}`] : [])],
+      ['careers']
+    );
 
     return { success: true, message: 'Job opening removed successfully' };
   } catch (error) {
@@ -1301,6 +1307,7 @@ export async function reorderJobOpening(
 
     safeRevalidate('/recruitment');
     safeRevalidate('/careers');
+    await triggerClientRevalidation(['/careers'], ['careers']);
     return { success: true, message: 'Order updated successfully' };
   } catch (error) {
     console.error('[Reorder JobOpening Error]:', error);

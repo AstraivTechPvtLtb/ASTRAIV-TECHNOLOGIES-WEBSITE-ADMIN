@@ -109,7 +109,7 @@ export async function savePageContent(data: {
           ? ['/', '/company']
           : [`/${data.pageKey}`];
 
-    await triggerClientRevalidation(clientPaths);
+    await triggerClientRevalidation(clientPaths, ['page-content', `page-${data.pageKey}`]);
 
     return { success: true };
   } catch (err: unknown) {

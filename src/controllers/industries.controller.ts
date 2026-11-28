@@ -9,6 +9,7 @@ import { db } from '@/models/db';
 import { revalidatePath } from 'next/cache';
 import { getAdminUser, requireAdminUser } from './auth.controller';
 import { logAuditAction } from './audit.controller';
+import { triggerClientRevalidation } from '@/lib/revalidate-client';
 
 export interface AdminIndustry {
   id: string;
@@ -125,6 +126,7 @@ export async function createIndustry(data: {
 
     await logAuditAction({ action: 'CREATE_INDUSTRY', entityType: 'industry', entityId: data.slug });
     revalidatePath('/industries');
+    await triggerClientRevalidation(['/industries', `/industries/${data.slug.trim().toLowerCase()}`], ['public-industries']);
     return { success: true };
   } catch (err: unknown) {
     console.error('[createIndustry error]:', err);
@@ -164,6 +166,7 @@ export async function updateIndustry(id: string, data: Partial<AdminIndustry>): 
 
     await logAuditAction({ action: 'UPDATE_INDUSTRY', entityType: 'industry', entityId: id });
     revalidatePath('/industries');
+    await triggerClientRevalidation(['/industries', ...(data.slug ? [`/industries/${data.slug.trim().toLowerCase()}`] : [])], ['public-industries']);
     return { success: true };
   } catch (err: unknown) {
     console.error('[updateIndustry error]:', err);
@@ -178,6 +181,7 @@ export async function deleteIndustry(id: string): Promise<{ success: boolean; er
     await db.industryItem.delete({ where: { id } });
     await logAuditAction({ action: 'DELETE_INDUSTRY', entityType: 'industry', entityId: id });
     revalidatePath('/industries');
+    await triggerClientRevalidation(['/industries'], ['public-industries']);
     return { success: true };
   } catch (err: unknown) {
     console.error('[deleteIndustry error]:', err);

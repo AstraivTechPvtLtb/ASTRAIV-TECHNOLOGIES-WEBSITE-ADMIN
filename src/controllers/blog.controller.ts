@@ -11,6 +11,7 @@ import { isSupabaseConfigured, createClient as createSupabaseClient } from '@/mo
 import { AdminBlogPost, AdminBlogInput, AdminActionResponse } from '@/models/types';
 import { Prisma } from '@prisma/client';
 import { requireAdminUser } from './auth.controller';
+import { triggerClientRevalidation } from '@/lib/revalidate-client';
 
 function safeRevalidate(path: string) {
   try {
@@ -222,6 +223,10 @@ export async function createBlogPost(data: AdminBlogInput): Promise<AdminActionR
 
     safeRevalidate('/blog');
     safeRevalidate('/dashboard');
+    await triggerClientRevalidation(
+      ['/', '/insights', '/insights/blog', ...(createdPost?.slug ? [`/insights/${createdPost.slug}`] : [])],
+      ['public-blog']
+    );
 
     if (createdPost) {
       return { success: true, data: createdPost };
@@ -312,6 +317,10 @@ export async function updateBlogPost(
 
     safeRevalidate('/blog');
     safeRevalidate('/dashboard');
+    await triggerClientRevalidation(
+      ['/', '/insights', '/insights/blog', ...(data.slug ? [`/insights/${data.slug}`] : [])],
+      ['public-blog']
+    );
     return { success: true };
   } catch (error) {
     console.error('[Update Blog Post Error]:', error);
@@ -359,6 +368,7 @@ export async function toggleBlogVisibility(
 
     safeRevalidate('/blog');
     safeRevalidate('/dashboard');
+    await triggerClientRevalidation(['/', '/insights', '/insights/blog'], ['public-blog']);
     return { success: true };
   } catch (error) {
     console.error('[Toggle Blog Visibility Error]:', error);
@@ -393,6 +403,7 @@ export async function deleteBlogPost(id: string): Promise<AdminActionResponse> {
 
     safeRevalidate('/blog');
     safeRevalidate('/dashboard');
+    await triggerClientRevalidation(['/', '/insights', '/insights/blog'], ['public-blog']);
     return { success: true };
   } catch (error) {
     console.error('[Delete Blog Post Error]:', error);

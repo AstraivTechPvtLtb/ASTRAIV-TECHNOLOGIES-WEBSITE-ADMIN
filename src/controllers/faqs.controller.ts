@@ -9,6 +9,7 @@ import { db } from '@/models/db';
 import { revalidatePath } from 'next/cache';
 import { requireAdminUser } from './auth.controller';
 import { logAuditAction } from './audit.controller';
+import { triggerClientRevalidation } from '@/lib/revalidate-client';
 
 export interface AdminFaq {
   id: string;
@@ -73,6 +74,7 @@ export async function createFaq(data: {
 
     await logAuditAction({ action: 'CREATE_FAQ', entityType: 'faq', details: { question: data.question } });
     revalidatePath('/faq');
+    await triggerClientRevalidation(['/faq'], ['public-faqs']);
     return { success: true };
   } catch (err: unknown) {
     console.error('[createFaq error]:', err);
@@ -99,6 +101,7 @@ export async function updateFaq(id: string, data: Partial<AdminFaq>): Promise<{ 
 
     await logAuditAction({ action: 'UPDATE_FAQ', entityType: 'faq', entityId: id });
     revalidatePath('/faq');
+    await triggerClientRevalidation(['/faq'], ['public-faqs']);
     return { success: true };
   } catch (err: unknown) {
     console.error('[updateFaq error]:', err);
@@ -113,6 +116,7 @@ export async function deleteFaq(id: string): Promise<{ success: boolean; error?:
     await db.faqItem.delete({ where: { id } });
     await logAuditAction({ action: 'DELETE_FAQ', entityType: 'faq', entityId: id });
     revalidatePath('/faq');
+    await triggerClientRevalidation(['/faq'], ['public-faqs']);
     return { success: true };
   } catch (err: unknown) {
     console.error('[deleteFaq error]:', err);

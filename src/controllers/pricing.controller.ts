@@ -311,6 +311,7 @@ export async function createPricingPlan(
     safeRevalidate('/pricing');
     safeRevalidate('/en/pricing');
     safeRevalidate('/dashboard');
+    await triggerClientRevalidation(['/pricing'], ['public-pricing']);
 
     if (createdPlan) {
       return { success: true, data: createdPlan };
@@ -385,6 +386,7 @@ export async function updatePricingPlan(
     safeRevalidate('/pricing');
     safeRevalidate('/en/pricing');
     safeRevalidate('/dashboard');
+    await triggerClientRevalidation(['/pricing'], ['public-pricing']);
 
     if (updated) {
       return { success: true, message: 'Engagement model updated successfully' };
@@ -426,6 +428,7 @@ export async function deletePricingPlan(id: string): Promise<AdminActionResponse
 
     safeRevalidate('/pricing');
     safeRevalidate('/dashboard');
+    await triggerClientRevalidation(['/pricing'], ['public-pricing']);
 
     if (deleted) {
       return { success: true, message: 'Engagement model removed successfully' };
@@ -482,6 +485,7 @@ export async function reorderPricingPlan(
     ]);
 
     safeRevalidate('/pricing');
+    await triggerClientRevalidation(['/pricing'], ['public-pricing']);
     return { success: true, message: 'Order updated successfully' };
   } catch (error) {
     console.error('[Reorder PricingPlan Error]:', error);
@@ -588,7 +592,7 @@ export async function updatePricingPageSettings(
     safeRevalidate('/hi/pricing');
     safeRevalidate('/ar/pricing');
 
-    await triggerClientRevalidation(['/pricing']);
+    await triggerClientRevalidation(['/pricing'], ['public-pricing', 'page-content']);
 
     return { success: true, data: settings, message: 'Page image settings saved successfully' };
   } catch (error) {

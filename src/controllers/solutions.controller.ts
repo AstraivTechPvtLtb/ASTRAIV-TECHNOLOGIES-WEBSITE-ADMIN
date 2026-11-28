@@ -9,6 +9,7 @@ import { db } from '@/models/db';
 import { revalidatePath } from 'next/cache';
 import { requireAdminUser } from './auth.controller';
 import { logAuditAction } from './audit.controller';
+import { triggerClientRevalidation } from '@/lib/revalidate-client';
 
 export interface AdminSolution {
   id: string;
@@ -117,6 +118,7 @@ export async function createSolution(data: {
 
     await logAuditAction({ action: 'CREATE_SOLUTION', entityType: 'solution', entityId: data.slug });
     revalidatePath('/solutions');
+    await triggerClientRevalidation(['/solutions', `/solutions/${data.slug.trim().toLowerCase()}`], ['public-solutions']);
     return { success: true };
   } catch (err: unknown) {
     console.error('[createSolution error]:', err);
@@ -154,6 +156,7 @@ export async function updateSolution(id: string, data: Partial<AdminSolution>): 
 
     await logAuditAction({ action: 'UPDATE_SOLUTION', entityType: 'solution', entityId: id });
     revalidatePath('/solutions');
+    await triggerClientRevalidation(['/solutions', ...(data.slug ? [`/solutions/${data.slug.trim().toLowerCase()}`] : [])], ['public-solutions']);
     return { success: true };
   } catch (err: unknown) {
     console.error('[updateSolution error]:', err);
@@ -168,6 +171,7 @@ export async function deleteSolution(id: string): Promise<{ success: boolean; er
     await db.solutionItem.delete({ where: { id } });
     await logAuditAction({ action: 'DELETE_SOLUTION', entityType: 'solution', entityId: id });
     revalidatePath('/solutions');
+    await triggerClientRevalidation(['/solutions'], ['public-solutions']);
     return { success: true };
   } catch (err: unknown) {
     console.error('[deleteSolution error]:', err);

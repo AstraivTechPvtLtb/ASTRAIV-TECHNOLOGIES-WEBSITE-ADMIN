@@ -30,9 +30,9 @@ class EnquiryNotificationPoller {
   private pollTimer: NodeJS.Timeout | null = null;
   private isPolling = false;
   private isActive = false;
-  private currentDelayMs = 25000; // 25s base polling interval (20-30s preferred)
-  private readonly baseDelayMs = 25000;
-  private readonly maxDelayMs = 60000;
+  private currentDelayMs = 45000; // 45s base polling interval to conserve serverless CPU
+  private readonly baseDelayMs = 45000;
+  private readonly maxDelayMs = 120000;
   private abortController: AbortController | null = null;
   private isVisibilityBound = false;
 

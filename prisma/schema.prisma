@@ -229,6 +229,8 @@ model CRMLead {
   hasLoggedIn         Boolean?  @default(false) @map("has_logged_in")
   firstLoggedInAt     DateTime? @map("first_logged_in_at") @db.Timestamp(6)
 
+  @@index([status], map: "idx_crm_lead_status")
+  @@index([createdAt(sort: Desc)], map: "idx_crm_lead_created")
   @@map("crm_lead")
 }
 
@@ -244,6 +246,8 @@ model ContactSubmission {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
+  @@index([status], map: "idx_contact_submissions_status")
+  @@index([createdAt, id], map: "idx_contact_submissions_cursor")
   @@map("contact_submissions")
 }
 
@@ -285,6 +289,9 @@ model Review {
   serviceId                  String?   @map("service_id")
   industryId                 String?   @map("industry_id")
 
+  @@index([status, canPublishReview, featured, createdAt(sort: Desc)], map: "idx_reviews_public_lookup")
+  @@index([serviceId], map: "idx_reviews_service_id")
+  @@index([projectId], map: "idx_reviews_project_id")
   @@map("reviews")
 }
 
@@ -312,6 +319,8 @@ model ServiceItem {
   solutions       ServiceSolution[]
   technologies    ServiceTechnology[]
 
+  @@index([orderIndex], map: "idx_services_order")
+  @@index([status, active], map: "idx_services_status_active")
   @@map("services")
 }
 
@@ -622,6 +631,7 @@ model SocialLink {
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")
 
+  @@index([active, orderIndex], map: "idx_social_links_active_order")
   @@map("social_links")
 }
 
@@ -748,6 +758,7 @@ model PricingPlan {
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
 
+  @@index([active, orderIndex], map: "idx_pricing_plans_active_order")
   @@map("pricing_plans")
 }
 
@@ -778,9 +789,9 @@ model LegalDocument {
   title             String
   description       String?
   currentRevisionId String?         @map("current_revision_id")
-  revisions         LegalRevision[]
   createdAt         DateTime        @default(now()) @map("created_at")
   updatedAt         DateTime        @default(now()) @updatedAt @map("updated_at")
+  revisions         LegalRevision[]
 
   @@map("legal_documents")
 }
@@ -803,6 +814,8 @@ model LegalRevision {
   updatedAt     DateTime      @default(now()) @updatedAt @map("updated_at")
   document      LegalDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
 
+  @@index([documentId, status, versionNumber(sort: Desc)], map: "idx_legal_revisions_lookup")
+  @@index([documentSlug, status], map: "idx_legal_revisions_slug_status")
   @@map("legal_revisions")
 }
 
@@ -824,6 +837,7 @@ model MediaAsset {
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
 
+  @@index([slot, createdAt(sort: Desc)], map: "idx_media_assets_slot_created")
   @@map("media_assets")
 }
 
@@ -866,6 +880,7 @@ model AuditLog {
   ipAddress  String?  @map("ip_address")
   createdAt  DateTime @default(now()) @map("created_at")
 
+  @@index([entityType, createdAt(sort: Desc)], map: "idx_audit_logs_entity_created")
   @@map("audit_logs")
 }
 

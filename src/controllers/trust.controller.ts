@@ -9,6 +9,7 @@ import { db } from '@/models/db';
 import { revalidatePath } from 'next/cache';
 import { requireAdminUser } from './auth.controller';
 import { logAuditAction } from './audit.controller';
+import { triggerClientRevalidation } from '@/lib/revalidate-client';
 
 export interface AdminAward {
   id: string;
@@ -113,6 +114,7 @@ export async function createAward(data: {
 
     await logAuditAction({ action: 'CREATE_AWARD', entityType: 'award', details: { title: data.title } });
     revalidatePath('/company');
+    await triggerClientRevalidation(['/company', '/company/rewards-accolades'], ['public-awards']);
     return { success: true };
   } catch (err: unknown) {
     console.error('[createAward error]:', err);
@@ -149,6 +151,7 @@ export async function updateAward(id: string, data: Partial<AdminAward>): Promis
 
     await logAuditAction({ action: 'UPDATE_AWARD', entityType: 'award', entityId: id });
     revalidatePath('/company');
+    await triggerClientRevalidation(['/company', '/company/rewards-accolades'], ['public-awards']);
     return { success: true };
   } catch (err: unknown) {
     console.error('[updateAward error]:', err);
@@ -163,6 +166,7 @@ export async function deleteAward(id: string): Promise<{ success: boolean; error
     await db.awardItem.delete({ where: { id } });
     await logAuditAction({ action: 'DELETE_AWARD', entityType: 'award', entityId: id });
     revalidatePath('/company');
+    await triggerClientRevalidation(['/company', '/company/rewards-accolades'], ['public-awards']);
     return { success: true };
   } catch (err: unknown) {
     console.error('[deleteAward error]:', err);

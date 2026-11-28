@@ -9,6 +9,7 @@ import { db } from '@/models/db';
 import { revalidatePath } from 'next/cache';
 import { requireAdminUser } from './auth.controller';
 import { logAuditAction } from './audit.controller';
+import { triggerClientRevalidation } from '@/lib/revalidate-client';
 
 export interface AdminTechnology {
   id: string;
@@ -89,6 +90,7 @@ export async function createTechnology(data: {
 
     await logAuditAction({ action: 'CREATE_TECHNOLOGY', entityType: 'technology', entityId: data.slug });
     revalidatePath('/technologies');
+    await triggerClientRevalidation(['/technology'], ['public-technologies']);
     return { success: true };
   } catch (err: unknown) {
     console.error('[createTechnology error]:', err);
@@ -118,6 +120,7 @@ export async function updateTechnology(id: string, data: Partial<AdminTechnology
 
     await logAuditAction({ action: 'UPDATE_TECHNOLOGY', entityType: 'technology', entityId: id });
     revalidatePath('/technologies');
+    await triggerClientRevalidation(['/technology'], ['public-technologies']);
     return { success: true };
   } catch (err: unknown) {
     console.error('[updateTechnology error]:', err);
@@ -132,6 +135,7 @@ export async function deleteTechnology(id: string): Promise<{ success: boolean; 
     await db.technologyItem.delete({ where: { id } });
     await logAuditAction({ action: 'DELETE_TECHNOLOGY', entityType: 'technology', entityId: id });
     revalidatePath('/technologies');
+    await triggerClientRevalidation(['/technology'], ['public-technologies']);
     return { success: true };
   } catch (err: unknown) {
     console.error('[deleteTechnology error]:', err);

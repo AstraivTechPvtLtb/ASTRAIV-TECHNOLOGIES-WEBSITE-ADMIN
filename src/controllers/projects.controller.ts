@@ -11,6 +11,7 @@ import { isSupabaseConfigured, createClient as createSupabaseClient } from '@/mo
 import { AdminProject, AdminProjectInput, AdminActionResponse } from '@/models/types';
 import { Prisma } from '@prisma/client';
 import { requireAdminUser } from './auth.controller';
+import { triggerClientRevalidation } from '@/lib/revalidate-client';
 
 export interface GetProjectsParams {
   search?: string;
@@ -149,6 +150,10 @@ export async function createProject(data: AdminProjectInput): Promise<AdminActio
 
       revalidatePath('/projects');
       revalidatePath('/dashboard');
+      await triggerClientRevalidation(
+        ['/', '/work', '/work/case-studies', ...(created.slug ? [`/work/case-studies/${created.slug}`] : [])],
+        ['portfolio-projects', 'public-case-studies']
+      );
 
       return {
         success: true,
@@ -226,6 +231,10 @@ export async function updateProject(
 
       revalidatePath('/projects');
       revalidatePath('/dashboard');
+      await triggerClientRevalidation(
+        ['/', '/work', '/work/case-studies'],
+        ['portfolio-projects', 'public-case-studies']
+      );
       return { success: true };
     } catch (prismaErr) {
       if (!isSupabaseConfigured()) throw prismaErr;
@@ -244,6 +253,10 @@ export async function updateProject(
     if (error) throw error;
     revalidatePath('/projects');
     revalidatePath('/dashboard');
+    await triggerClientRevalidation(
+      ['/', '/work', '/work/case-studies'],
+      ['portfolio-projects', 'public-case-studies']
+    );
     return { success: true };
   } catch (error) {
     console.error('[Update Project Error]:', (error as Error)?.message || error);
@@ -263,6 +276,10 @@ export async function deleteProject(id: string): Promise<AdminActionResponse> {
       });
       revalidatePath('/projects');
       revalidatePath('/dashboard');
+      await triggerClientRevalidation(
+        ['/', '/work', '/work/case-studies'],
+        ['portfolio-projects', 'public-case-studies']
+      );
       return { success: true };
     } catch (prismaErr) {
       if (!isSupabaseConfigured()) throw prismaErr;
@@ -275,6 +292,10 @@ export async function deleteProject(id: string): Promise<AdminActionResponse> {
     if (error) throw error;
     revalidatePath('/projects');
     revalidatePath('/dashboard');
+    await triggerClientRevalidation(
+      ['/', '/work', '/work/case-studies'],
+      ['portfolio-projects', 'public-case-studies']
+    );
     return { success: true };
   } catch (error) {
     console.error('[Delete Project Error]:', (error as Error)?.message || error);
